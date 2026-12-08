@@ -39,6 +39,15 @@ EXIT_UPDATE_AVAILABLE = 10
 
 # --------------------------------------------------------------------------- config / state
 
+
+def _safe_console() -> None:
+    """Windows consoles often can't encode ✓ · • — never crash on output."""
+    for s in (sys.stdout, sys.stderr):
+        try:
+            s.reconfigure(errors="replace")
+        except (AttributeError, ValueError):
+            pass
+
 def load_config() -> dict:
     cfg = {}
     for name in ("config.json", "config.local.json"):
@@ -302,4 +311,5 @@ def main(argv=None) -> int:
 
 
 if __name__ == "__main__":
+    _safe_console()
     sys.exit(main())

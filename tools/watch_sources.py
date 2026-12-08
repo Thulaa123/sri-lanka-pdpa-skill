@@ -26,6 +26,15 @@ from urllib.parse import urljoin
 ROOT = Path(__file__).resolve().parent.parent
 
 
+
+def _safe_console() -> None:
+    """Windows consoles often can't encode ✓ · • — never crash on output."""
+    for s in (sys.stdout, sys.stderr):
+        try:
+            s.reconfigure(errors="replace")
+        except (AttributeError, ValueError):
+            pass
+
 class LinkText(HTMLParser):
     def __init__(self, base):
         super().__init__(convert_charrefs=True)
@@ -134,4 +143,5 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    _safe_console()
     sys.exit(main())

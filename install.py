@@ -43,6 +43,15 @@ SKILL_DIRS = {
 ALL_AGENTS = ["claude", "agents-md", "cursor", "copilot", "gemini", "windsurf"]
 
 
+
+def _safe_console() -> None:
+    """Windows consoles often can't encode ✓ · • — never crash on output."""
+    for s in (sys.stdout, sys.stderr):
+        try:
+            s.reconfigure(errors="replace")
+        except (AttributeError, ValueError):
+            pass
+
 def pointer_text(skill_path: str) -> str:
     return f"""## Sri Lanka data protection (PDPA)
 
@@ -258,4 +267,5 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    _safe_console()
     sys.exit(main())

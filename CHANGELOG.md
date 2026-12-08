@@ -3,6 +3,7 @@
 ## [0.1.1] - 2026-12-08
 
 ### Fixed
+- Windows: installer and checker crashed printing ✓ · • on non-UTF-8 consoles; output now degrades safely.
 - CI: hosted runners dropped Python 3.9; it is now tested in a `python:3.9` container, and fail-fast is off so every OS reports.
 - Hook now applies an update that an earlier `update.py --check` found, instead of waiting for the 24-hour window.
 - Fewer false positives found by scanning real projects: example NICs in placeholders and "e.g." text,
