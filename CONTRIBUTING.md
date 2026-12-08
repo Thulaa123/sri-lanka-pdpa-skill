@@ -21,11 +21,25 @@ Thanks for helping Sri Lankan developers build privacy-respecting software.
 
 ## Releasing (maintainers)
 
-1. Bump `metadata.version` in `SKILL.md` (and `rules_version` if rules changed).
-2. Add a `CHANGELOG.md` section, with `### Legal` bullets for law changes.
-3. `python3 -m unittest discover -s tests`
-4. `git tag vX.Y.Z && git push --tags`. The release workflow publishes the manifest,
-   and installed copies pick it up on their next push.
+Releases are automatic. To ship a change to everyone:
+
+1. Bump `metadata.version` in `SKILL.md` (and `rules_version` in `rules.json` if rules changed).
+2. Add a `## [X.Y.Z]` section to `CHANGELOG.md`, with `### Legal` bullets for law changes.
+   Those bullets are shown to every developer when their copy updates.
+3. Merge to `main`.
+
+The **Release** workflow then runs the tests, tags `vX.Y.Z`, moves the `v0` tag, and
+publishes the release. Installed copies pick it up on their next `git push`, and
+**Website** redeploys the site with the new version. If `skill/` changes without a
+version bump, the Release run shows a warning, because those changes won't reach
+installed copies.
+
+| Workflow | Runs when | Does |
+|---|---|---|
+| CI | every push and PR | tests on Linux, macOS, Windows; Python 3.9–3.13 |
+| Release | `skill/` or `CHANGELOG.md` changes on main | tag + GitHub release when the version is new |
+| Website | `site/`, rules or version change on main | deploys GitHub Pages |
+| Watch official PDPA sources | daily | opens a `legal-update` issue when an official page changes |
 
 ## Responding to watcher issues
 

@@ -1,33 +1,98 @@
 name: Release
 
-# Push a tag like v0.2.0 (matching `version:` in SKILL.md). Installed copies of the
-# skill read releases/latest/download/manifest.json and update themselves.
+# Continuous delivery for the skill.
+# Bump `metadata.version` in skill/sri-lanka-pdpa/SKILL.md, add a matching
+# CHANGELOG.md section, and merge to main. This workflow then:
+#   1. runs the tests
+#   2. tags vX.Y.Z and moves the floating major tag (v0, v1, ...)
+#   3. publishes a GitHub release with manifest.json and a zip
+# Installed copies pick the release up on their next `git push` (via the
+# pre-push hook), and users of the Action on @v0 get it immediately.
 on:
   push:
-    tags: ["v*"]
+    branches: [main]
+    paths:
+      - "skill/sri-lanka-pdpa/**"
+      - "CHANGELOG.md"
+      - ".github/workflows/release.yml"
+  workflow_dispatch:
 
 permissions:
   contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
 
 jobs:
   release:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Test
-        run: python3 -m unittest discover -s tests -v
-      - name: Build manifest
-        run: python3 tools/build_manifest.py --tag "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --from-changelog
-      - name: Package skill
+
+      - name: Read version
+        id: v
         run: |
-          mkdir -p dist
-          (cd skill && zip -r "../dist/sri-lanka-pdpa-${GITHUB_REF_NAME}.zip" sri-lanka-pdpa -x '*/__pycache__/*')
-      - name: Publish release
+          V=$(sed -nE 's/^  version: ([0-9][^ ]*)$/\1/p' skill/sri-lanka-pdpa/SKILL.md | head -1)
+          [ -n "$V" ] || { echo "::error::No metadata.version in SKILL.md"; exit 1; }
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          echo "major=v${V%%.*}" >> "$GITHUB_OUTPUT"
+          if git rev-parse -q --verify "refs/tags/v$V" >/dev/null; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            LAST=$(git describe --tags --abbrev=0 --match 'v[0-9]*.[0-9]*.[0-9]*')
+            if ! git diff --quiet "$LAST" HEAD -- skill/sri-lanka-pdpa; then
+              echo "::warning title=Version not bumped::skill/ changed since $LAST but SKILL.md is still $V. Installed copies won't receive these changes until the version is bumped."
+            fi
+            echo "v$V is already released; nothing to do."
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Test
+        if: steps.v.outputs.exists == 'false'
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Release notes from CHANGELOG
+        if: steps.v.outputs.exists == 'false'
+        env:
+          V: ${{ steps.v.outputs.version }}
+        run: |
+          python3 - <<'EOF'
+          import os, re, sys
+          v = os.environ["V"]
+          text = open("CHANGELOG.md", encoding="utf-8").read()
+          m = re.search(rf"^## \[?{re.escape(v)}\]?.*?\n(.*?)(?=^## |\Z)", text, re.M | re.S)
+          if not m:
+              print(f"::error title=Missing changelog::Add a '## [{v}]' section to CHANGELOG.md")
+              sys.exit(1)
+          open("release-notes.md", "w", encoding="utf-8").write(m.group(1).strip() + "\n")
+          EOF
+
+      - name: Build manifest and package
+        if: steps.v.outputs.exists == 'false'
+        run: |
+          python3 tools/build_manifest.py --tag "v${{ steps.v.outputs.version }}" --repo "$GITHUB_REPOSITORY" --from-changelog
+          (cd skill && zip -qr "../dist/sri-lanka-pdpa-v${{ steps.v.outputs.version }}.zip" sri-lanka-pdpa -x '*/__pycache__/*')
+
+      - name: Tag and publish
+        if: steps.v.outputs.exists == 'false'
         env:
           GH_TOKEN: ${{ github.token }}
+          V: ${{ steps.v.outputs.version }}
+          MAJOR: ${{ steps.v.outputs.major }}
         run: |
-          gh release create "$GITHUB_REF_NAME" dist/manifest.json dist/*.zip \
-            --title "$GITHUB_REF_NAME" --generate-notes
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "v$V" -m "v$V"
+          git tag -fa "$MAJOR" -m "Latest $MAJOR release (v$V)"
+          git push origin "v$V"
+          git push -f origin "$MAJOR"
+          gh release create "v$V" dist/manifest.json dist/*.zip \
+            --title "v$V" --notes-file release-notes.md --latest
+          echo "Released v$V. Installed copies update on their next push." >> "$GITHUB_STEP_SUMMARY"

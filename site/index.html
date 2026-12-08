@@ -276,7 +276,7 @@ git commit -m "Add Sri Lanka PDPA skill"</code></pre><button class="copy" type="
           <p>If your team already uses the pre-commit framework. Run <code>pre-commit install --hook-type pre-push</code> afterwards.</p>
           <div class="code"><pre><code id="c-pc">repos:
   - repo: https://github.com/Thulaa123/sri-lanka-pdpa-skill
-    rev: v0.1.0   # `pre-commit autoupdate` keeps this current
+    rev: v0.1.1   # `pre-commit autoupdate` keeps this current
     hooks:
       - id: sri-lanka-pdpa
         stages: [pre-push]</code></pre><button class="copy" type="button" data-copy="c-pc">Copy</button></div>
@@ -290,7 +290,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
-      - uses: Thulaa123/sri-lanka-pdpa-skill@main
+      - uses: Thulaa123/sri-lanka-pdpa-skill@v0
         with: { fail-on: error }</code></pre><button class="copy" type="button" data-copy="c-ci">Copy</button></div>
         </div>
       </div>

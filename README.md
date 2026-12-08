@@ -127,7 +127,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
-      - uses: Thulaa123/sri-lanka-pdpa-skill@v0
+      - uses: Thulaa123/sri-lanka-pdpa-skill@v0   # moves to each new release
         with: { fail-on: error }
 ```
 </details>
