@@ -5,6 +5,7 @@ Run: python3 -m unittest discover -s tests -v
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -17,6 +18,9 @@ SKILL = ROOT / "skill" / "sri-lanka-pdpa"
 CHECK = SKILL / "scripts" / "pdpa_check.py"
 sys.path.insert(0, str(SKILL / "scripts"))
 import pdpa_check  # noqa: E402
+
+# Current skill version, read from SKILL.md so version bumps don't break tests.
+CUR = "version: " + re.search(r"^\s*version:\s*(\S+)", (SKILL / "SKILL.md").read_text(), re.M).group(1)
 
 # Synthetic identifiers assembled at runtime so this file doesn't trip the checker itself.
 FAKE_OLD_NIC = "85" + "263" + "1487" + "V"   # 9 digits + V, day-of-year 263
@@ -182,7 +186,7 @@ class UpdaterTests(unittest.TestCase):
         self.release = self.tmp / "release"
         shutil.copytree(SKILL, self.release, ignore=shutil.ignore_patterns("__pycache__"))
         skill_md = self.release / "SKILL.md"
-        skill_md.write_text(skill_md.read_text().replace("version: 0.1.1", "version: 9.9.9", 1))
+        skill_md.write_text(skill_md.read_text().replace(CUR, "version: 9.9.9", 1))
         rules = json.loads((self.release / "data" / "rules.json").read_text())
         rules["rules_version"] = "2099.1.0"
         (self.release / "data" / "rules.json").write_text(json.dumps(rules, indent=2))
@@ -244,7 +248,7 @@ class UpdaterTests(unittest.TestCase):
         self.env["PDPA_MANIFEST_URL"] = self.manifest.as_uri()
         r = self.upd("--auto")                                # within 24h: skipped
         self.assertEqual(r.stdout, "")
-        self.assertIn("version: 0.1.1", (self.installed / "SKILL.md").read_text())
+        self.assertIn(CUR, (self.installed / "SKILL.md").read_text())
         r = self.upd("--auto", "--force")
         self.assertIn("9.9.9", r.stdout)
 

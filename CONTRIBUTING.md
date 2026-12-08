@@ -28,7 +28,7 @@ Releases are automatic. To ship a change to everyone:
    Those bullets are shown to every developer when their copy updates.
 3. Merge to `main`.
 
-The **Release** workflow then runs the tests, tags `vX.Y.Z`, moves the `v0` tag, and
+Once **CI** passes on all operating systems, the **Release** workflow runs the tests, tags `vX.Y.Z`, moves the `v0` tag, and
 publishes the release. Installed copies pick it up on their next `git push`, and
 **Website** redeploys the site with the new version. If `skill/` changes without a
 version bump, the Release run shows a warning, because those changes won't reach
@@ -37,7 +37,7 @@ installed copies.
 | Workflow | Runs when | Does |
 |---|---|---|
 | CI | every push and PR | tests on Linux, macOS, Windows; Python 3.9–3.13 |
-| Release | `skill/` or `CHANGELOG.md` changes on main | tag + GitHub release when the version is new |
+| Release | after CI passes on main | tag + GitHub release when the version in SKILL.md is new |
 | Website | `site/`, rules or version change on main | deploys GitHub Pages |
 | Watch official PDPA sources | daily | opens a `legal-update` issue when an official page changes |
 
