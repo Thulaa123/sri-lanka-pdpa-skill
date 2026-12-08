@@ -1,0 +1,17 @@
+# For the pre-commit framework (https://pre-commit.com). In a project's .pre-commit-config.yaml:
+#
+#   repos:
+#     - repo: https://github.com/Thulaa123/sri-lanka-pdpa-skill
+#       rev: v0.1.0            # `pre-commit autoupdate` moves this to the newest release
+#       hooks:
+#         - id: sri-lanka-pdpa
+#
+# then: pre-commit install --hook-type pre-push
+- id: sri-lanka-pdpa
+  name: Sri Lanka PDPA check
+  description: Flags personal-data handling issues under Sri Lanka's PDPA No. 9 of 2022
+  entry: python3 skill/sri-lanka-pdpa/scripts/pdpa_check.py
+  language: python
+  types: [text]
+  stages: [pre-push, pre-commit, manual]
+  require_serial: true

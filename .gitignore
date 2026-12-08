@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+dist/
+watch-report.md
+skill/sri-lanka-pdpa/manifest.json
+skill/sri-lanka-pdpa/config.local.json
+.DS_Store

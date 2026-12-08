@@ -1,0 +1,30 @@
+name: Sri Lanka PDPA check
+description: Scan a pull request or push for personal-data handling issues under Sri Lanka's PDPA No. 9 of 2022
+branding:
+  icon: shield
+  color: blue
+inputs:
+  fail-on:
+    description: Lowest severity that fails the job (error, warning, info, never)
+    default: error
+  mode:
+    description: "'diff' (changed lines only) or 'all' (whole repo)"
+    default: diff
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        FAIL_ON: ${{ inputs.fail-on }}
+        MODE: ${{ inputs.mode }}
+        BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        PDPA_NO_UPDATE: "1"   # the action itself is versioned; pin @v0 to track the latest rules
+      run: |
+        CHECK="${{ github.action_path }}/skill/sri-lanka-pdpa/scripts/pdpa_check.py"
+        if [ "$MODE" = "all" ] || [ -z "$BASE_SHA" ] || echo "$BASE_SHA" | grep -qE '^0+$'; then
+          python3 "$CHECK" --all --fail-on "$FAIL_ON"
+        else
+          git fetch --no-tags --depth=50 origin "$BASE_SHA" 2>/dev/null || true
+          python3 "$CHECK" --range "$BASE_SHA..$HEAD_SHA" --fail-on "$FAIL_ON"
+        fi

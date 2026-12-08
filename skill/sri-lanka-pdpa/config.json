@@ -1,0 +1,6 @@
+{
+  "repo": "Thulaa123/sri-lanka-pdpa-skill",
+  "manifest_url": "https://github.com/Thulaa123/sri-lanka-pdpa-skill/releases/latest/download/manifest.json",
+  "check_interval_hours": 24,
+  "auto_update": true
+}

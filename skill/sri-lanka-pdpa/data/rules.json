@@ -1,0 +1,201 @@
+{
+  "schema": 1,
+  "rules_version": "2026.12.0",
+  "act": "Personal Data Protection Act, No. 9 of 2022 (Sri Lanka)",
+  "global_exclude": [
+    "**/node_modules/**",
+    "**/vendor/**",
+    "**/dist/**",
+    "**/build/**",
+    "**/.next/**",
+    "**/.git/**",
+    "**/*.min.js",
+    "**/*.map",
+    "**/package-lock.json",
+    "**/yarn.lock",
+    "**/pnpm-lock.yaml",
+    "**/go.sum",
+    "**/poetry.lock",
+    "**/Cargo.lock",
+    "**/sri-lanka-pdpa/**",
+    "**/.pdpa.json"
+  ],
+  "test_paths": [
+    "**/test/**",
+    "**/tests/**",
+    "**/__tests__/**",
+    "**/spec/**",
+    "**/fixtures/**",
+    "**/__mocks__/**",
+    "**/mocks/**",
+    "**/testdata/**",
+    "**/*.test.*",
+    "**/*.spec.*",
+    "**/*_test.*",
+    "**/test_*.*"
+  ],
+  "doc_paths": [
+    "**/*.md",
+    "**/*.mdx",
+    "**/*.rst",
+    "**/*.txt",
+    "**/*.adoc",
+    "**/docs/**"
+  ],
+  "rules": [
+    {
+      "id": "LK-NIC-LITERAL",
+      "severity": "error",
+      "test_severity": "warning",
+      "title": "Sri Lankan NIC number in source",
+      "section": "s.7, s.10",
+      "pattern": "(?<![\\w])(?:\\d{9}[VvXx]|(?:19[2-9]\\d|20[01]\\d)\\d{8})(?![\\w])",
+      "validator": "lk_nic",
+      "message": "Looks like a real NIC number. NICs reveal date of birth and gender and are high-risk identifiers.",
+      "fix": "Remove it. Use clearly synthetic test data, or load from a secure store at runtime. Never hardcode real NICs.",
+      "doc_severity": "warning"
+    },
+    {
+      "id": "LK-MOBILE-LITERAL",
+      "severity": "warning",
+      "test_severity": "info",
+      "title": "Sri Lankan mobile number in source",
+      "section": "s.7, s.10",
+      "pattern": "(?<![\\w+])(?:\\+94|0094|0)[\\s-]?7\\d[\\s-]?\\d{3}[\\s-]?\\d{4}(?!\\d)",
+      "validator": "lk_mobile",
+      "message": "Looks like a real Sri Lankan mobile number.",
+      "fix": "Use an obvious placeholder (e.g. +94 77 000 0000) or synthetic data.",
+      "doc_severity": "warning"
+    },
+    {
+      "id": "PII-IN-LOG",
+      "severity": "warning",
+      "title": "Personal data written to logs",
+      "section": "s.7, s.10",
+      "flags": "i",
+      "pattern": "(?:console\\.(?:log|info|debug|warn|error|trace)|\\b(?:logger|logging|log|slog|winston|pino|timber|Log)\\.(?:info|debug|warn|warning|error|critical|trace|fatal|log|[diewv]|print\\w*)|\\bfmt\\.Print\\w*|System\\.out\\.print\\w*|\\bprintln!?|\\bprint)\\s*\\(.*\\b(?:nic|nic_?no|nic_?number|national_?id|passport\\w*|e_?mail|phone\\w*|mobile\\w*|msisdn|password|passwd|dob|date_?of_?birth|birth_?date|home_?address|full_?name|bank_?account\\w*|card_?number)\\b",
+      "message": "Logging a value that looks like personal data. Logs are widely accessible, retained long, and often shipped to third parties.",
+      "fix": "Log an internal ID instead, or redact (see references/code-patterns.md #3)."
+    },
+    {
+      "id": "PII-IN-URL",
+      "severity": "error",
+      "test_severity": "warning",
+      "title": "Personal data in URL query string",
+      "section": "s.10",
+      "flags": "i",
+      "pattern": "[?&](?:nic|nic_?no|national_?id|e_?mail|phone|mobile|msisdn|password|passport|dob|date_?of_?birth)=",
+      "message": "Query strings end up in server/proxy logs, browser history, analytics and Referer headers.",
+      "fix": "Send personal data in a POST body over TLS, or reference records by an opaque ID."
+    },
+    {
+      "id": "WEAK-PASSWORD-HASH",
+      "severity": "error",
+      "title": "Weak password hashing",
+      "section": "s.10",
+      "flags": "i",
+      "pattern": "(?:\\bmd5|\\bsha-?1)\\b.{0,60}pass(?:word|wd)?|pass(?:word|wd)?.{0,60}(?:\\bmd5|\\bsha-?1)\\b",
+      "message": "MD5/SHA-1 are not appropriate for passwords.",
+      "fix": "Use argon2id, bcrypt or scrypt via a maintained library.",
+      "test_severity": "warning"
+    },
+    {
+      "id": "SPECIAL-CATEGORY-FIELD",
+      "severity": "warning",
+      "title": "Special-category personal data field",
+      "section": "s.5, Schedule II, s.24",
+      "flags": "i",
+      "paths": [
+        "**/migrations/**",
+        "**/migrate/**",
+        "**/*.sql",
+        "**/*.prisma",
+        "**/models/**",
+        "**/model/**",
+        "**/entities/**",
+        "**/entity/**",
+        "**/schema*",
+        "**/*.proto",
+        "**/*.graphql",
+        "**/*.gql",
+        "**/*model*",
+        "**/*schema*",
+        "**/firestore.rules",
+        "**/*.avsc"
+      ],
+      "pattern": "\\b(?:religion|religious_?\\w*|ethnicity|ethnic_?\\w*|race|caste|political_?(?:party|opinion|affiliation)\\w*|blood_?(?:group|type)|medical_?\\w*|diagnosis|health_?(?:record|condition|status|data)\\w*|disabilit(?:y|ies)|biometric\\w*|fingerprint\\w*|face_?(?:embedding|encoding|template|id)\\w*|genetic\\w*|dna_?\\w*|sexual_?orientation|sex_?life|criminal_?(?:record|history)\\w*|conviction\\w*)\\b",
+      "message": "This field holds special-category data. Processing needs an additional condition under Schedule II and usually a DPIA.",
+      "fix": "Confirm it's necessary, record the Schedule II condition, encrypt at field level, restrict access, and consider a DPIA (s.24)."
+    },
+    {
+      "id": "CHILD-DATA-FIELD",
+      "severity": "info",
+      "title": "Possible children's data",
+      "section": "s.5, Schedule II",
+      "flags": "i",
+      "paths": [
+        "**/migrations/**",
+        "**/*.sql",
+        "**/*.prisma",
+        "**/models/**",
+        "**/model/**",
+        "**/entities/**",
+        "**/schema*",
+        "**/*model*",
+        "**/*schema*",
+        "**/*.graphql"
+      ],
+      "pattern": "\\b(?:guardian_?\\w*|parent_?(?:consent|name|phone|email)\\w*|is_?(?:minor|child|under_?(?:16|18))|child(?:ren)?_?(?:name|age|dob|birth\\w*)|student_?(?:name|dob|age))\\b",
+      "message": "Data about children (under 16) is a special category and needs parental/guardian consent.",
+      "fix": "Add an age gate and a verifiable guardian-consent flow; avoid profiling and targeted ads for children."
+    },
+    {
+      "id": "TRACKER-SDK",
+      "severity": "warning",
+      "title": "Analytics / tracking SDK",
+      "section": "s.5, s.11, s.26",
+      "pattern": "googletagmanager\\.com|\\bgtag\\(\\s*['\"]config|\\bfbq\\(\\s*['\"]init|connect\\.facebook\\.net|static\\.hotjar\\.com|\\bmixpanel\\.init\\(|\\bposthog\\.init\\(|\\banalytics\\.load\\(|clarity\\.ms/tag|\\bamplitude\\.(?:init|getInstance)\\(|cdn\\.segment\\.com|@vercel/analytics|firebase/analytics|getAnalytics\\(",
+      "message": "Tracking/profiling SDKs monitor behaviour and usually send data outside Sri Lanka.",
+      "fix": "Load only after consent where required, disclose in the privacy notice, and record the cross-border transfer basis (s.26)."
+    },
+    {
+      "id": "CLOUD-REGION-CROSS-BORDER",
+      "severity": "info",
+      "title": "Cloud region outside Sri Lanka",
+      "section": "s.26",
+      "flags": "i",
+      "pattern": "\\b(?:region|aws_region|aws_default_region|google_cloud_region|gcp_region|location|azure_location|cloudsql_region)\\b['\"]?\\s*[:=]\\s*['\"]?(?:us|eu|ap|asia|europe|me|af|sa|ca|il|australia|southeastasia|eastasia|eastus2?|westus\\d?|westeurope|northeurope|centralindia|southindia|uaenorth)[-\\w]*",
+      "message": "There is no major public-cloud region in Sri Lanka, so storing personal data here is a cross-border transfer.",
+      "fix": "Record the region in the data map and document the transfer basis (adequacy, safeguards or exception). Public-sector data has stricter rules."
+    },
+    {
+      "id": "CLIENT-STORAGE-PII",
+      "severity": "warning",
+      "title": "Personal data in client-side storage",
+      "section": "s.10",
+      "flags": "i",
+      "pattern": "(?:localStorage|sessionStorage|AsyncStorage|SharedPreferences|UserDefaults|document\\.cookie)\\W.{0,80}\\b(?:nic|national_?id|passport|password|phone|mobile|e_?mail|dob|date_?of_?birth|address)\\b",
+      "message": "Client-side storage is readable by any script on the page (XSS) and persists on shared devices.",
+      "fix": "Keep personal data server-side; store only opaque session tokens, preferably in HttpOnly Secure cookies."
+    },
+    {
+      "id": "ERROR-TRACKER-PII",
+      "severity": "warning",
+      "title": "Error tracker configured to send PII",
+      "section": "s.10, s.26",
+      "pattern": "sendDefaultPii\\s*[:=]\\s*true|send_default_pii\\s*=\\s*True|SendDefaultPII\\s*[:=]\\s*true",
+      "message": "Error trackers then collect IPs, cookies and user details, often stored abroad.",
+      "fix": "Disable default PII and scrub events (e.g. beforeSend)."
+    },
+    {
+      "id": "DIRECT-MARKETING",
+      "severity": "info",
+      "title": "Direct marketing send",
+      "section": "s.27",
+      "flags": "i",
+      "pattern": "\\b(?:send_?bulk_?sms|bulk_?sms\\w*|send_?marketing\\w*|marketing_?(?:sms|email|blast|campaign|message)\\w*|send_?promo\\w*|promotional_?(?:sms|email)\\w*)\\b",
+      "message": "Unsolicited marketing messages need prior consent, sender identification and an opt-out.",
+      "fix": "Check a per-purpose consent record before sending, and include a working opt-out."
+    }
+  ]
+}

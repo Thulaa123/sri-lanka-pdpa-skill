@@ -1,0 +1,44 @@
+#!/bin/sh
+# sri-lanka-pdpa pre-push hook
+# 1. pulls the latest PDPA skill/rules (at most once a day, never blocks if offline)
+# 2. scans the commits being pushed and blocks on error-level findings
+# Bypass once: git push --no-verify   ·   Disable: PDPA_SKIP=1 git push
+
+remote="$1"
+
+find_skill() {
+  for d in \
+    "$PDPA_SKILL_DIR" \
+    "$(git rev-parse --show-toplevel 2>/dev/null)/.agents/skills/sri-lanka-pdpa" \
+    "$(git rev-parse --show-toplevel 2>/dev/null)/.claude/skills/sri-lanka-pdpa" \
+    "$HOME/.agents/skills/sri-lanka-pdpa" \
+    "$HOME/.claude/skills/sri-lanka-pdpa"; do
+    if [ -n "$d" ] && [ -f "$d/scripts/pdpa_check.py" ]; then
+      echo "$d"; return 0
+    fi
+  done
+  return 1
+}
+
+SKILL="$(find_skill)" || {
+  echo "pdpa: sri-lanka-pdpa skill not found; skipping check (set PDPA_SKILL_DIR)" >&2
+  exit 0
+}
+
+PY="$(command -v python3 || command -v python)" || {
+  echo "pdpa: python not found; skipping check" >&2
+  exit 0
+}
+
+refs="$(cat)"   # git passes the refs on stdin; keep a copy for chained hooks
+
+printf '%s\n' "$refs" | "$PY" "$SKILL/scripts/pdpa_check.py" --pre-push "${remote:-origin}" --auto-update
+status=$?
+
+# chain to a pre-existing hook that the installer moved aside
+here="$(dirname "$0")"
+if [ $status -eq 0 ] && [ -x "$here/pre-push.local" ]; then
+  printf '%s\n' "$refs" | "$here/pre-push.local" "$@"
+  status=$?
+fi
+exit $status

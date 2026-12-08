@@ -1,0 +1,41 @@
+{
+  "keywords": [
+    "data protection",
+    "personal data",
+    "pdpa",
+    "data protection authority"
+  ],
+  "sources": [
+    {
+      "id": "dpa-home",
+      "name": "Data Protection Authority of Sri Lanka",
+      "url": "https://www.dpa.gov.lk/",
+      "mode": "links",
+      "all_links": true
+    },
+    {
+      "id": "dpa-full",
+      "name": "Data Protection Authority \u2014 page content",
+      "url": "https://www.dpa.gov.lk/",
+      "mode": "text"
+    },
+    {
+      "id": "parliament-acts",
+      "name": "Parliament of Sri Lanka \u2014 Acts",
+      "url": "https://www.parliament.lk/en/business-of-parliament/acts",
+      "mode": "links"
+    },
+    {
+      "id": "gazettes",
+      "name": "Department of Government Printing \u2014 Extraordinary Gazettes",
+      "url": "https://documents.gov.lk/view/extra-gazettes/egz.html",
+      "mode": "links"
+    },
+    {
+      "id": "ldd",
+      "name": "Legal Draftsman's Department",
+      "url": "https://www.ldd.gov.lk/",
+      "mode": "links"
+    }
+  ]
+}
