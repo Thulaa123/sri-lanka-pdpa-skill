@@ -9,12 +9,10 @@ jobs:
   test:
     runs-on: ${{ matrix.os }}
     strategy:
+      fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
-        python: ["3.9", "3.12"]
-        exclude:
-          - os: macos-latest
-            python: "3.9"
+        python: ["3.10", "3.13"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -23,3 +21,14 @@ jobs:
       - run: python -m unittest discover -s tests -v
       - name: rules.json is valid and every pattern compiles
         run: python -c "import json,re;[re.compile(r['pattern']) for r in json.load(open('skill/sri-lanka-pdpa/data/rules.json'))['rules']]"
+
+  # Oldest supported Python (macOS still ships 3.9). Hosted runners no longer
+  # provide 3.9, so run it in the official container image instead.
+  python-3-9:
+    runs-on: ubuntu-latest
+    container: python:3.9-slim
+    steps:
+      - run: apt-get update -qq && apt-get install -y -qq git >/dev/null
+      - uses: actions/checkout@v4
+      - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - run: python -m unittest discover -s tests -v

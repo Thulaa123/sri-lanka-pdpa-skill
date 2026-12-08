@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.1.1] - 2026-12-08
+
+### Fixed
+- CI: hosted runners dropped Python 3.9; it is now tested in a `python:3.9` container, and fail-fast is off so every OS reports.
+- Hook now applies an update that an earlier `update.py --check` found, instead of waiting for the 24-hour window.
+- Fewer false positives found by scanning real projects: example NICs in placeholders and "e.g." text,
+  lockfiles (`bun.lock`, `*.lock`), other agent skills' reference docs, generated API docs,
+  "race" in "race condition", and words inside log message strings.
+- Text output hides info-level notes behind a count (`--verbose` to list them).
+- After an update to a skill committed in the repo, the hook reminds you to commit it.
+
 ## [0.1.0] - 2026-12-08
 
 ### Added

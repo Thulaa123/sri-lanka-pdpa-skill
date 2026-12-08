@@ -200,6 +200,16 @@ def print_notes(manifest: dict, prefix: str = "") -> None:
         print(f"{prefix}  {manifest['notes']}")
 
 
+def _inside_git_worktree() -> bool:
+    try:
+        import subprocess
+        r = subprocess.run(["git", "-C", str(SKILL_DIR), "rev-parse", "--is-inside-work-tree"],
+                           capture_output=True, text=True, timeout=5)
+        return r.stdout.strip() == "true"
+    except (OSError, subprocess.SubprocessError):
+        return False
+
+
 # --------------------------------------------------------------------------- main
 
 def run(mode: str, force: bool = False) -> int:
@@ -216,7 +226,10 @@ def run(mode: str, force: bool = False) -> int:
     if mode == "auto":
         if not cfg.get("auto_update", True):
             return 0
-        if not force and now - state.get("last_check", 0) < cfg["check_interval_hours"] * 3600:
+        recent = now - state.get("last_check", 0) < cfg["check_interval_hours"] * 3600
+        seen = state.get("latest_seen")
+        known_newer = bool(seen) and vtuple(seen) > vtuple(local_version())
+        if not force and recent and not known_newer:
             return 0
 
     cur = local_version()
@@ -234,6 +247,7 @@ def run(mode: str, force: bool = False) -> int:
     state["last_check"] = now
     state.pop("last_error", None)
     latest = manifest["version"]
+    state["latest_seen"] = latest
     newer = vtuple(latest) > vtuple(cur)
 
     if mode == "check":
@@ -269,6 +283,8 @@ def run(mode: str, force: bool = False) -> int:
     save_state(state)
     print(f"PDPA skill updated {cur} -> {latest} ({len(changed)} file(s) changed)")
     print_notes(manifest)
+    if _inside_git_worktree():
+        print(f"  The skill is part of this repo: commit {SKILL_DIR.name}/ so teammates get the update too.")
     if new_rules != old_rules:
         print(f"  Rules changed {old_rules} -> {new_rules}. A full-repo scan is recommended: pdpa_check.py --all")
     return 0

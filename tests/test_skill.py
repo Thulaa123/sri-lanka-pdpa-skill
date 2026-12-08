@@ -111,6 +111,28 @@ class CheckerTests(unittest.TestCase):
         self.assertEqual([f["severity"] for f in data["findings"]], ["info"])
         self.assertEqual(code, 0)
 
+    def test_false_positives_from_real_repos(self):
+        (self.tmp / "app").mkdir()
+        (self.tmp / "app" / "form.tsx").write_text(
+            f'<input placeholder="{FAKE_OLD_NIC} or {FAKE_NEW_NIC}" />\n'
+            f'.regex(NIC_RE, "Enter a valid NIC (e.g. {FAKE_OLD_NIC}).")\n'
+            'logger.warn("no speaker email", { id });\n'
+            'console.error(`${install.id} summary email failed`, e);\n')
+        (self.tmp / "bun.lock").write_text('"@firebase/analytics": ["@firebase/analytics@0.10.25"]\n')
+        (self.tmp / ".agents" / "skills" / "other").mkdir(parents=True)
+        (self.tmp / ".agents" / "skills" / "other" / "ref.md").write_text('region: "us-central1"\n')
+        (self.tmp / "model").mkdir()
+        (self.tmp / "model" / "registry.go").write_text("// so go test -race can detect a data race\n")
+        git(self.tmp, "add", ".")
+        _, data = self.check("--staged")
+        self.assertEqual(data["findings"], [])
+
+    def test_template_interpolation_still_caught(self):
+        (self.tmp / "a.ts").write_text('console.log(`${user.email} is now admin`);\nprint(f"hi {email}")\n')
+        git(self.tmp, "add", ".")
+        _, data = self.check("--staged")
+        self.assertEqual([f["rule"] for f in data["findings"]], ["PII-IN-LOG", "PII-IN-LOG"])
+
     def test_suppression(self):
         (self.tmp / "a.py").write_text(
             'print(user.email)  # pdpa-ignore: PII-IN-LOG local CLI output only\n'
@@ -160,7 +182,7 @@ class UpdaterTests(unittest.TestCase):
         self.release = self.tmp / "release"
         shutil.copytree(SKILL, self.release, ignore=shutil.ignore_patterns("__pycache__"))
         skill_md = self.release / "SKILL.md"
-        skill_md.write_text(skill_md.read_text().replace("version: 0.1.0", "version: 9.9.9", 1))
+        skill_md.write_text(skill_md.read_text().replace("version: 0.1.1", "version: 9.9.9", 1))
         rules = json.loads((self.release / "data" / "rules.json").read_text())
         rules["rules_version"] = "2099.1.0"
         (self.release / "data" / "rules.json").write_text(json.dumps(rules, indent=2))
@@ -222,9 +244,16 @@ class UpdaterTests(unittest.TestCase):
         self.env["PDPA_MANIFEST_URL"] = self.manifest.as_uri()
         r = self.upd("--auto")                                # within 24h: skipped
         self.assertEqual(r.stdout, "")
-        self.assertIn("version: 0.1.0", (self.installed / "SKILL.md").read_text())
+        self.assertIn("version: 0.1.1", (self.installed / "SKILL.md").read_text())
         r = self.upd("--auto", "--force")
         self.assertIn("9.9.9", r.stdout)
+
+    def test_auto_applies_update_found_by_earlier_check(self):
+        # `--check` within the interval must not stop the next hook run from applying it
+        self.assertEqual(self.upd("--check").returncode, 10)
+        r = self.upd("--auto")
+        self.assertIn("9.9.9", r.stdout)
+        self.assertIn("version: 9.9.9", (self.installed / "SKILL.md").read_text())
 
     def test_non_https_rejected(self):
         self.env.pop("PDPA_ALLOW_FILE_URL")

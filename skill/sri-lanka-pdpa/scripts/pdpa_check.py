@@ -87,6 +87,15 @@ def _lk_mobile(m: str) -> bool:
 
 VALIDATORS = {"lk_nic": _lk_nic, "lk_mobile": _lk_mobile}
 
+_STR = re.compile(r"""(`|"|')((?:\\.|(?!\1).)*)\1""")
+_INTERP = re.compile(r"\{[^{}]*\}")
+
+
+def strip_string_literals(line: str) -> str:
+    """Blank out string-literal text but keep interpolations like ${email} / {user.email},
+    so words inside messages ("no email found") don't look like logged values."""
+    return _STR.sub(lambda m: m.group(1) + " ".join(_INTERP.findall(m.group(2))) + m.group(1), line)
+
 
 # --------------------------------------------------------------------------- rules & config
 
@@ -106,6 +115,7 @@ def load_rules(cfg: dict):
         flags = re.I if "i" in r.get("flags", "") else 0
         r = dict(r)
         r["rx"] = re.compile(r["pattern"], flags)
+        r["skip_rx"] = re.compile(r["skip_if_line_matches"]) if r.get("skip_if_line_matches") else None
         if r["id"] in overrides:
             r["severity"] = r["test_severity"] = r["doc_severity"] = overrides[r["id"]]
         rules.append(r)
@@ -256,12 +266,19 @@ def scan(files: dict, rules, meta: dict, cfg: dict):
         for line_no, text, prev in lines:
             if len(text) > 2000:
                 continue  # minified / generated
+            stripped = None
             for r in applicable:
-                m = r["rx"].search(text)
+                target = text
+                if r.get("ignore_string_literals"):
+                    stripped = stripped if stripped is not None else strip_string_literals(text)
+                    target = stripped
+                m = r["rx"].search(target)
                 if not m:
                     continue
+                if r["skip_rx"] and r["skip_rx"].search(text):
+                    continue
                 v = VALIDATORS.get(r.get("validator", ""))
-                if v and not any(v(x.group(0)) for x in r["rx"].finditer(text)):
+                if v and not any(v(x.group(0)) for x in r["rx"].finditer(target)):
                     continue
                 if suppressed(r["id"], text, prev):
                     continue
@@ -287,7 +304,7 @@ def colour(enabled: bool):
     return lambda k, s: f"\033[{codes[k]}m{s}\033[0m" if enabled else s
 
 
-def report_text(findings, rules_version: str, use_colour: bool, scope: str):
+def report_text(findings, rules_version: str, use_colour: bool, scope: str, verbose: bool = False):
     c = colour(use_colour)
     counts = {s: sum(1 for f in findings if f.severity == s) for s in ("error", "warning", "info")}
     head = f"PDPA check · rules {rules_version} · {scope}"
@@ -295,13 +312,23 @@ def report_text(findings, rules_version: str, use_colour: bool, scope: str):
         print(f"{head} · no issues found")
         return
     print(c("bold", head) + f" · {counts['error']} error(s), {counts['warning']} warning(s), {counts['info']} info")
-    for f in findings:
+    shown = findings if verbose else [f for f in findings if f.severity != "info"]
+    hidden = len(findings) - len(shown)
+    for f in shown:
         print()
         print(f"{c(f.severity, f.severity.upper()):<8} {f.rule}  {f.path}:{f.line}  [PDPA {f.section}]")
         print(f"  {f.title}: {f.message}")
         print(c("dim", f"  > {f.text}"))
         if f.fix:
             print(f"  fix: {f.fix}")
+    if hidden:
+        by_rule = {}
+        for f in findings:
+            if f.severity == "info":
+                by_rule[f.rule] = by_rule.get(f.rule, 0) + 1
+        print()
+        print(c("info", f"{hidden} info note(s) hidden: ") + ", ".join(f"{k} x{v}" for k, v in sorted(by_rule.items()))
+              + c("dim", "  (show with --verbose)"))
     print()
     print(c("dim", "Justified exception? add  pdpa-ignore: RULE-ID <reason>  on that line."))
     print(c("dim", "Guidance: see the sri-lanka-pdpa skill (references/). This is a heuristic, not legal advice."))
@@ -321,6 +348,7 @@ def main(argv=None) -> int:
     ap.add_argument("--fail-on", choices=["error", "warning", "info", "never"])
     ap.add_argument("--auto-update", action="store_true", help="check for skill updates first (rate-limited)")
     ap.add_argument("--no-colour", "--no-color", action="store_true")
+    ap.add_argument("-v", "--verbose", action="store_true", help="also list info-level notes")
     a = ap.parse_args(argv)
 
     if os.environ.get("PDPA_SKIP") == "1":
@@ -383,7 +411,7 @@ def main(argv=None) -> int:
         }, indent=2))
     else:
         use_colour = sys.stdout.isatty() and not a.no_colour and os.environ.get("NO_COLOR") is None
-        report_text(findings, meta.get("rules_version", "?"), use_colour, scope)
+        report_text(findings, meta.get("rules_version", "?"), use_colour, scope, a.verbose)
         if full_scan_hint:
             print(f"\nPDPA rules were updated to {full_scan_hint}. Scan existing code once with:\n"
                   f"  python3 {Path(__file__).resolve()} --all")

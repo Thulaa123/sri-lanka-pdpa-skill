@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rules_version": "2026.12.0",
+  "rules_version": "2026.12.1",
   "act": "Personal Data Protection Act, No. 9 of 2022 (Sri Lanka)",
   "global_exclude": [
     "**/node_modules/**",
@@ -18,7 +18,22 @@
     "**/poetry.lock",
     "**/Cargo.lock",
     "**/sri-lanka-pdpa/**",
-    "**/.pdpa.json"
+    "**/.pdpa.json",
+    "**/bun.lock",
+    "**/bun.lockb",
+    "**/*.lock",
+    "**/composer.lock",
+    "**/Gemfile.lock",
+    "**/Pipfile.lock",
+    "**/.agents/skills/**",
+    "**/.claude/skills/**",
+    "**/.cursor/rules/**",
+    "**/api-reference/**",
+    "**/apidocs/**",
+    "**/javadoc/**",
+    "**/dokka/**",
+    "**/_build/**",
+    "**/coverage/**"
   ],
   "test_paths": [
     "**/test/**",
@@ -53,7 +68,8 @@
       "validator": "lk_nic",
       "message": "Looks like a real NIC number. NICs reveal date of birth and gender and are high-risk identifiers.",
       "fix": "Remove it. Use clearly synthetic test data, or load from a secure store at runtime. Never hardcode real NICs.",
-      "doc_severity": "warning"
+      "doc_severity": "warning",
+      "skip_if_line_matches": "(?i)placeholder|e\\.g\\.|\\beg\\b|example|sample|dummy|fake|format:"
     },
     {
       "id": "LK-MOBILE-LITERAL",
@@ -65,7 +81,8 @@
       "validator": "lk_mobile",
       "message": "Looks like a real Sri Lankan mobile number.",
       "fix": "Use an obvious placeholder (e.g. +94 77 000 0000) or synthetic data.",
-      "doc_severity": "warning"
+      "doc_severity": "warning",
+      "skip_if_line_matches": "(?i)placeholder|e\\.g\\.|\\beg\\b|example|sample|dummy|fake|format:"
     },
     {
       "id": "PII-IN-LOG",
@@ -75,7 +92,8 @@
       "flags": "i",
       "pattern": "(?:console\\.(?:log|info|debug|warn|error|trace)|\\b(?:logger|logging|log|slog|winston|pino|timber|Log)\\.(?:info|debug|warn|warning|error|critical|trace|fatal|log|[diewv]|print\\w*)|\\bfmt\\.Print\\w*|System\\.out\\.print\\w*|\\bprintln!?|\\bprint)\\s*\\(.*\\b(?:nic|nic_?no|nic_?number|national_?id|passport\\w*|e_?mail|phone\\w*|mobile\\w*|msisdn|password|passwd|dob|date_?of_?birth|birth_?date|home_?address|full_?name|bank_?account\\w*|card_?number)\\b",
       "message": "Logging a value that looks like personal data. Logs are widely accessible, retained long, and often shipped to third parties.",
-      "fix": "Log an internal ID instead, or redact (see references/code-patterns.md #3)."
+      "fix": "Log an internal ID instead, or redact (see references/code-patterns.md #3).",
+      "ignore_string_literals": true
     },
     {
       "id": "PII-IN-URL",
@@ -123,7 +141,7 @@
         "**/firestore.rules",
         "**/*.avsc"
       ],
-      "pattern": "\\b(?:religion|religious_?\\w*|ethnicity|ethnic_?\\w*|race|caste|political_?(?:party|opinion|affiliation)\\w*|blood_?(?:group|type)|medical_?\\w*|diagnosis|health_?(?:record|condition|status|data)\\w*|disabilit(?:y|ies)|biometric\\w*|fingerprint\\w*|face_?(?:embedding|encoding|template|id)\\w*|genetic\\w*|dna_?\\w*|sexual_?orientation|sex_?life|criminal_?(?:record|history)\\w*|conviction\\w*)\\b",
+      "pattern": "\\b(?:religion|religious_?\\w*|ethnicity|ethnic_?\\w*|racial_?\\w*|race_?(?:origin|ethnicity|category)|caste|political_?(?:party|opinion|affiliation)\\w*|blood_?(?:group|type)|medical_?\\w*|diagnosis|health_?(?:record|condition|status|data)\\w*|disabilit(?:y|ies)|biometric\\w*|fingerprint\\w*|face_?(?:embedding|encoding|template|id)\\w*|genetic\\w*|dna_?\\w*|sexual_?orientation|sex_?life|criminal_?(?:record|history)\\w*|conviction\\w*)\\b",
       "message": "This field holds special-category data. Processing needs an additional condition under Schedule II and usually a DPIA.",
       "fix": "Confirm it's necessary, record the Schedule II condition, encrypt at field level, restrict access, and consider a DPIA (s.24)."
     },
