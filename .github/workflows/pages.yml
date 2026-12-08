@@ -33,7 +33,7 @@ jobs:
           cp -r site/. _site/
           # the rules table on the page reads this copy, so it always matches main
           cp skill/sri-lanka-pdpa/data/rules.json _site/data/rules.json
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v4
         with:
           path: _site
       - id: deployment
