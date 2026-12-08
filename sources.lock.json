@@ -44,12 +44,24 @@
       "www.dpa.gov.lk | https://www.dpa.gov.lk"
     ],
     "first_seen": "2026-12-08 07:52 UTC",
-    "checked": "2026-12-08 07:52 UTC"
+    "checked": "2026-12-08 07:56 UTC"
   },
   "dpa-full": {
     "hash": "2f84ceb99d5fba63bc3fac9b7f67768ac36ebe030b47f8f3f3143e464d8422d5",
     "excerpt": "Home | Data Protection Authority Start typing & press \"Enter\" or \"ESC\" to close Home About Us Introduction to the DPA Board of Director Founding Leadership Team Management Team Mandate of the DPA Values, Mission and Priorities Background of the Data Protection Law Downloads Opportunities Procurement Notices Careers FAQ RTI Contact Us Data Protection Authority, Sri Lanka Protecting Your Data, Empowering an Innovative Digital Economy Data Protection Authority, Sri Lanka Protecting Your Data, Empow",
     "first_seen": "2026-12-08 07:52 UTC",
-    "checked": "2026-12-08 07:52 UTC"
+    "checked": "2026-12-08 07:56 UTC"
+  },
+  "parliament-acts": {
+    "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "links": [],
+    "first_seen": "2026-12-08 07:56 UTC",
+    "checked": "2026-12-08 07:56 UTC"
+  },
+  "gazettes": {
+    "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "links": [],
+    "first_seen": "2026-12-08 07:56 UTC",
+    "checked": "2026-12-08 07:56 UTC"
   }
 }
