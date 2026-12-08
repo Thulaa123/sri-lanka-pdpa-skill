@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.1.2] - 2026-12-08
+
+### Fixed
+- Official-source watcher now uses the correct Parliament "Acts and Bills" page and the
+  Government Printing site; an address that didn't resolve was removed. Unreachable sources
+  now show as warnings in Actions.
+
+### Added
+- Automatic releases: bumping the version in SKILL.md on main tags and publishes the release.
+
 ## [0.1.1] - 2026-12-08
 
 ### Fixed

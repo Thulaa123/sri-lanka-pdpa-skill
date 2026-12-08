@@ -50,9 +50,8 @@ These are the sources the project's source watcher monitors, configured in
 `sources.json` at the repo root:
 
 - Data Protection Authority of Sri Lanka — https://www.dpa.gov.lk/
-- Parliament of Sri Lanka, Acts & Bills — https://www.parliament.lk/
+- Parliament of Sri Lanka, Acts and Bills — https://www.parliament.lk/en/business-of-parliament/acts-bills
 - Department of Government Printing, Gazettes — https://documents.gov.lk/
-- Legal Draftsman's Department — https://www.ldd.gov.lk/
 
 ## Change log (legal content)
 

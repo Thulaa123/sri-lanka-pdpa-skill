@@ -3,7 +3,7 @@ name: sri-lanka-pdpa
 description: Apply Sri Lanka's Personal Data Protection Act No. 9 of 2022 (PDPA) when writing, reviewing or designing code that collects, stores, logs, shares, transfers or analyses personal data of people in Sri Lanka — signup forms, user tables, NIC/phone fields, analytics, cloud regions, breach handling, data-subject rights endpoints, retention jobs and privacy notices.
 license: MIT (code) / CC-BY-4.0 (legal summaries)
 metadata:
-  version: 0.1.1
+  version: 0.1.2
   rules_version: 2026.12.1
   reviewed: 2026-12-08
   jurisdiction: LK

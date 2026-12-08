@@ -21,20 +21,14 @@
     },
     {
       "id": "parliament-acts",
-      "name": "Parliament of Sri Lanka \u2014 Acts",
-      "url": "https://www.parliament.lk/en/business-of-parliament/acts",
+      "name": "Parliament of Sri Lanka \u2014 Acts and Bills",
+      "url": "https://www.parliament.lk/en/business-of-parliament/acts-bills",
       "mode": "links"
     },
     {
       "id": "gazettes",
-      "name": "Department of Government Printing \u2014 Extraordinary Gazettes",
-      "url": "https://documents.gov.lk/view/extra-gazettes/egz.html",
-      "mode": "links"
-    },
-    {
-      "id": "ldd",
-      "name": "Legal Draftsman's Department",
-      "url": "https://www.ldd.gov.lk/",
+      "name": "Department of Government Printing",
+      "url": "https://documents.gov.lk/",
       "mode": "links"
     }
   ]

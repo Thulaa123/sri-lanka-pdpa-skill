@@ -109,6 +109,8 @@ def main() -> int:
             cur = extract(src, fetch(src["url"]), keywords)
         except Exception as e:  # network issues shouldn't look like legal changes
             errors.append(f"- **{src['name']}** ({src['url']}): {e}")
+            # surface in the Actions UI so a broken source doesn't pass silently
+            print(f"::warning title=Source unreachable: {src['id']}::{src['url']} - {e}")
             continue
         prev = lock.get(src["id"])
         if prev is None:
