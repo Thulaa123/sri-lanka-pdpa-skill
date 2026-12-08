@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sri Lanka PDPA skill for coding agents</title>
+<meta name="description" content="An open-source skill and pre-push hook that help coding agents and developers follow Sri Lanka's Personal Data Protection Act, No. 9 of 2022.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+Sinhala:wght@500&family=Noto+Sans+Tamil:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --maroon: #7A1430;
+    --maroon-deep: #5C0E24;
+    --green: #0E2E2B;
+    --green-line: #1D4A45;
+    --saffron: #F4B22E;
+    --leaf: #7FD1A8;
+    --page: #EEF1EE;
+    --ink: #1F1D1E;
+    --muted: #5A5F5C;
+    --rule: #CDD3CE;
+    --sans: "Schibsted Grotesk", system-ui, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+    --measure: 68ch;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--page); color: var(--ink);
+    font: 400 1.0625rem/1.6 var(--sans);
+  }
+  a { color: var(--maroon); text-underline-offset: 3px; }
+  a:hover { color: var(--maroon-deep); }
+  :focus-visible { outline: 3px solid var(--saffron); outline-offset: 3px; border-radius: 3px; }
+  code, pre, kbd { font-family: var(--mono); font-size: .875em; }
+  .wrap { width: min(1120px, 100% - 2.5rem); margin-inline: auto; }
+
+  /* ---------- header ---------- */
+  .top { background: var(--maroon); color: #fff; }
+  .top nav { display: flex; align-items: center; justify-content: space-between; padding-block: 1.1rem; }
+  .mark { color: #fff; text-decoration: none; font-weight: 800; letter-spacing: -.01em; }
+  .mark span { font-weight: 400; opacity: .75; }
+  .top nav a.gh { color: #fff; font-weight: 500; }
+
+  /* ---------- hero ---------- */
+  .hero { background: var(--maroon); color: #fff; padding-block: 2.5rem 4.5rem; }
+  .hero .wrap { display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 10fr); gap: 3rem; align-items: center; }
+  .acts { margin: 0 0 1.4rem; line-height: 1.5; opacity: .82; font-size: .95rem; }
+  .acts .si { font-family: "Noto Sans Sinhala", var(--sans); }
+  .acts .ta { font-family: "Noto Sans Tamil", var(--sans); }
+  h1 {
+    margin: 0; font-weight: 800; letter-spacing: -.035em; line-height: 1.02;
+    font-size: clamp(2.3rem, 4.4vw, 3.7rem);
+  }
+  .lede { margin: 1.4rem 0 2rem; font-size: 1.2rem; line-height: 1.55; max-width: 36ch; color: #F6E7EB; }
+  .cmd {
+    display: flex; align-items: stretch; background: var(--maroon-deep);
+    border: 1px solid #93304C; border-radius: 10px; overflow: hidden; max-width: 34rem;
+  }
+  .cmd code { flex: 1; padding: .85rem 1rem; color: #fff; white-space: nowrap; overflow-x: auto; font-size: .82rem; }
+  .copy {
+    font: 600 .9rem var(--sans); border: 0; cursor: pointer; padding: 0 1.1rem;
+    background: var(--saffron); color: var(--ink);
+  }
+  .copy:hover { background: #FFC54D; }
+  .hero .alt { margin-top: .9rem; font-size: .95rem; color: #F1D9DF; }
+  .hero .alt a { color: #fff; }
+
+  /* ---------- terminal ---------- */
+  .term {
+    background: var(--green); border-radius: 14px; color: #D8E6E2;
+    box-shadow: 0 30px 60px -20px rgba(40, 0, 12, .55), 0 0 0 1px var(--green-line);
+    font: 400 .8rem/1.65 var(--mono); overflow: hidden;
+  }
+  .term-bar { display: flex; gap: .45rem; padding: .8rem 1rem; border-bottom: 1px solid var(--green-line); }
+  .term-bar i { width: .7rem; height: .7rem; border-radius: 50%; background: var(--green-line); }
+  .term-bar b { margin-left: auto; font-weight: 400; color: #7FA59E; }
+  .term pre { margin: 0; padding: 1.1rem 1.25rem 1.4rem; min-height: 21rem; white-space: pre-wrap; word-break: break-word; font-size: inherit; }
+  .t-prompt { color: var(--leaf); }
+  .t-dim { color: #7FA59E; }
+  .t-err { color: #1F1D1E; background: var(--saffron); padding: 0 .3em; border-radius: 3px; font-weight: 600; }
+  .t-sec { color: var(--saffron); }
+  .t-ok { color: var(--leaf); }
+  .t-block { color: #FFD27A; }
+  .cursor { display: inline-block; width: .55em; height: 1.1em; vertical-align: -.2em; background: var(--leaf); animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* ---------- sections ---------- */
+  section { padding-block: 5rem; }
+  section + section { border-top: 1px solid var(--rule); }
+  h2 { font-size: clamp(1.7rem, 3vw, 2.3rem); letter-spacing: -.025em; line-height: 1.15; margin: 0 0 1rem; font-weight: 800; }
+  h3 { font-size: 1.15rem; margin: 0 0 .4rem; letter-spacing: -.01em; }
+  .intro { max-width: var(--measure); color: var(--muted); margin: 0 0 2.5rem; font-size: 1.1rem; }
+  p { margin: 0 0 1rem; }
+
+  .parts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.5rem; }
+  .parts p { color: var(--muted); max-width: 34ch; }
+  .parts h3 { padding-top: 1rem; border-top: 3px solid var(--ink); }
+
+  /* statute schedule */
+  .schedule { display: grid; grid-template-columns: 7.5rem 1fr; border-top: 2px solid var(--ink); max-width: 60rem; }
+  .schedule dt, .schedule dd { margin: 0; padding: 1rem 0; border-bottom: 1px solid var(--rule); }
+  .schedule dt { font-weight: 800; color: var(--maroon); }
+  .schedule dd strong { display: block; }
+  .schedule dd span { color: var(--muted); }
+
+  /* install tabs */
+  .tabs { max-width: 52rem; }
+  [role="tablist"] { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: 1rem; }
+  [role="tab"] {
+    font: 500 .95rem var(--sans); color: var(--ink); background: transparent;
+    border: 1px solid var(--rule); border-radius: 999px; padding: .5rem 1rem; cursor: pointer;
+  }
+  [role="tab"][aria-selected="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+  [role="tabpanel"] p { color: var(--muted); }
+  .code { position: relative; }
+  .code pre {
+    margin: 0; background: var(--green); color: #DCEAE6; border-radius: 10px;
+    padding: 1.1rem 1.2rem; overflow-x: auto; line-height: 1.6;
+  }
+  .code .copy { position: absolute; top: .6rem; right: .6rem; border-radius: 6px; padding: .35rem .75rem; }
+  .agents { margin-top: 3rem; max-width: 52rem; }
+  .agents ul { list-style: none; padding: 0; margin: .5rem 0 0; display: flex; flex-wrap: wrap; gap: .5rem; }
+  .agents li { background: #fff; border: 1px solid var(--rule); border-radius: 6px; padding: .35rem .75rem; font-weight: 500; }
+
+  /* rules */
+  .table-wrap { overflow-x: auto; }
+  table, .schedule dt { font-variant-numeric: tabular-nums; }
+  table { border-collapse: collapse; width: 100%; min-width: 40rem; }
+  th, td { text-align: left; vertical-align: top; padding: .8rem 1rem .8rem 0; border-bottom: 1px solid var(--rule); }
+  thead th { border-bottom: 2px solid var(--ink); font-size: .95rem; }
+  td.rule-id { font-family: var(--mono); font-size: .8rem; white-space: nowrap; }
+  td.sec { white-space: nowrap; color: var(--maroon); font-weight: 700; }
+  .sev { font-weight: 700; white-space: nowrap; }
+  .sev-error { color: #A3122F; }
+  .sev-warning { color: #8A5A00; }
+  .sev-info { color: var(--muted); font-weight: 500; }
+  .rules-note { color: var(--muted); font-size: .95rem; margin-top: 1rem; }
+
+  /* flow */
+  .flow { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; counter-reset: step; }
+  .flow li { counter-increment: step; padding: 0 2rem 0 0; position: relative; }
+  .flow li::before {
+    content: counter(step); display: grid; place-items: center; width: 2.4rem; height: 2.4rem;
+    border-radius: 50%; background: var(--maroon); color: #fff; font-weight: 800; margin-bottom: 1rem;
+  }
+  .flow li:not(:last-child)::after {
+    content: ""; position: absolute; top: 1.2rem; left: 3rem; right: 1rem; height: 2px; background: var(--rule);
+  }
+  .flow p { color: var(--muted); max-width: 32ch; }
+
+  /* caution */
+  .caution { background: #fff; border-left: 6px solid var(--saffron); padding: 1.6rem 1.8rem; max-width: 60rem; border-radius: 0 10px 10px 0; }
+  .caution p { max-width: var(--measure); }
+  .caution p:last-child { margin: 0; }
+
+  footer { background: var(--ink); color: #C9CCCA; padding-block: 2.5rem; font-size: .95rem; }
+  footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; }
+  footer a { color: #fff; }
+
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  @media (max-width: 900px) {
+    .hero .wrap, .parts, .flow { grid-template-columns: minmax(0, 1fr); }
+    .hero .wrap { gap: 2.5rem; }
+    .flow { gap: 2rem; }
+    .flow li::after { display: none; }
+    .term pre { min-height: 0; }
+    section { padding-block: 3.5rem; }
+  }
+  @media (max-width: 520px) {
+    .schedule { grid-template-columns: 4.5rem 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cursor { animation: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <nav class="wrap" aria-label="Main">
+    <a class="mark" href="#">sri-lanka-pdpa <span>skill</span></a>
+    <a class="gh" href="https://github.com/Thulaa123/sri-lanka-pdpa-skill">GitHub</a>
+  </nav>
+</header>
+
+<main>
+  <div class="hero">
+    <div class="wrap">
+      <div>
+        <p class="acts" lang="mul">
+          <span class="si" lang="si">පුද්ගලික දත්ත ආරක්ෂණ පනත</span><br>
+          <span class="ta" lang="ta">தனிப்பட்ட தரவுப் பாதுகாப்புச் சட்டம்</span><br>
+          <span lang="en">Personal Data Protection Act, No. 9 of 2022</span>
+        </p>
+        <h1>Catch personal‑data mistakes before they leave your laptop.</h1>
+        <p class="lede">An open-source skill that teaches your coding agent Sri Lanka’s data protection law, and a git hook that checks every push against it.</p>
+        <div class="cmd">
+          <code id="hero-cmd">curl -fsSL https://raw.githubusercontent.com/Thulaa123/sri-lanka-pdpa-skill/main/install.sh | sh</code>
+          <button class="copy" type="button" data-copy="hero-cmd">Copy</button>
+        </div>
+        <p class="alt">Installs for you, across all projects. <a href="#install">Set it up for a whole team</a></p>
+      </div>
+
+      <div class="term" role="img" aria-label="Terminal: a git push is blocked because a NIC number is sent in a URL, citing PDPA section 10. After the fix, the push succeeds.">
+        <div class="term-bar" aria-hidden="true"><i></i><i></i><i></i><b>~/devfest-app</b></div>
+        <pre id="term" aria-hidden="true"></pre>
+      </div>
+    </div>
+  </div>
+
+  <section id="what">
+    <div class="wrap">
+      <h2>Three pieces that work together</h2>
+      <p class="intro">Your agent writes better code, the hook catches what slips through, and both stay current as the law and its rules change.</p>
+      <div class="parts">
+        <div>
+          <h3>A skill for any coding agent</h3>
+          <p>Plain guidance your agent reads while it works: when the Act applies, which data needs extra care, and patterns for consent, masking NICs, retention and data-subject requests.</p>
+        </div>
+        <div>
+          <h3>A pre-push hook</h3>
+          <p>Scans only the lines you’re pushing. Errors block the push with the section of the Act and a suggested fix. Warnings tell you without getting in the way.</p>
+        </div>
+        <div>
+          <h3>Updates you don’t have to think about</h3>
+          <p>At most once a day, the hook downloads the latest release, checks every file against its published checksum, and applies it. It never blocks you when you’re offline.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="learns">
+    <div class="wrap">
+      <h2>What your agent learns</h2>
+      <p class="intro">Each obligation is turned into something an agent can do in code, with the section number so you can look it up.</p>
+      <dl class="schedule">
+        <dt>s.5</dt><dd><strong>Lawful basis</strong><span>Record why each field is collected. Store consent with purpose, notice version and time, and make withdrawing it as easy as giving it.</span></dd>
+        <dt>Sch. II</dt><dd><strong>Special categories</strong><span>Health, biometrics, religion, ethnicity, financial data and children’s data get isolated, encrypted and flagged for an impact assessment.</span></dd>
+        <dt>s.7</dt><dd><strong>Collect less</strong><span>Year of birth instead of date of birth, the last four digits instead of a full NIC.</span></dd>
+        <dt>s.9</dt><dd><strong>Keep it only as long as needed</strong><span>Every table holding personal data gets a retention period and a deletion job.</span></dd>
+        <dt>s.10</dt><dd><strong>Keep it safe</strong><span>No personal data in logs, URLs, analytics events or browser storage. Strong password hashing.</span></dd>
+        <dt>ss.13–18</dt><dd><strong>People’s rights</strong><span>Endpoints for access, correction, erasure and withdrawing consent, answered within 21 working days.</span></dd>
+        <dt>s.26</dt><dd><strong>Data leaving Sri Lanka</strong><span>There’s no major cloud region in Sri Lanka, so cloud regions and third-party SDKs are surfaced as cross-border transfers.</span></dd>
+        <dt>s.27</dt><dd><strong>Marketing messages</strong><span>SMS and email campaigns check consent first and include a working opt-out.</span></dd>
+      </dl>
+    </div>
+  </section>
+
+  <section id="install">
+    <div class="wrap">
+      <h2>Install</h2>
+      <p class="intro">Needs Python 3.9 or newer and git. No packages to install.</p>
+      <div class="tabs">
+        <div role="tablist" aria-label="Install options">
+          <button role="tab" id="tab-me" aria-controls="panel-me" aria-selected="true">Just me</button>
+          <button role="tab" id="tab-team" aria-controls="panel-team" aria-selected="false" tabindex="-1">Whole team</button>
+          <button role="tab" id="tab-pc" aria-controls="panel-pc" aria-selected="false" tabindex="-1">pre-commit</button>
+          <button role="tab" id="tab-ci" aria-controls="panel-ci" aria-selected="false" tabindex="-1">GitHub Actions</button>
+        </div>
+
+        <div role="tabpanel" id="panel-me" aria-labelledby="tab-me">
+          <p>Adds the skill to your user folder, so agents pick it up in every project.</p>
+          <div class="code"><pre><code id="c-me">curl -fsSL https://raw.githubusercontent.com/Thulaa123/sri-lanka-pdpa-skill/main/install.sh | sh</code></pre><button class="copy" type="button" data-copy="c-me">Copy</button></div>
+        </div>
+        <div role="tabpanel" id="panel-team" aria-labelledby="tab-team" hidden>
+          <p>Adds the skill and agent instructions to the repo, and installs the pre-push hook. Commit the new files so teammates and their agents get them.</p>
+          <div class="code"><pre><code id="c-team">curl -fsSL https://raw.githubusercontent.com/Thulaa123/sri-lanka-pdpa-skill/main/install.sh \
+  | sh -s -- --scope project --project . --hook
+git add .agents .claude AGENTS.md .cursor .github GEMINI.md .windsurf
+git commit -m "Add Sri Lanka PDPA skill"</code></pre><button class="copy" type="button" data-copy="c-team">Copy</button></div>
+        </div>
+        <div role="tabpanel" id="panel-pc" aria-labelledby="tab-pc" hidden>
+          <p>If your team already uses the pre-commit framework. Run <code>pre-commit install --hook-type pre-push</code> afterwards.</p>
+          <div class="code"><pre><code id="c-pc">repos:
+  - repo: https://github.com/Thulaa123/sri-lanka-pdpa-skill
+    rev: v0.1.0   # `pre-commit autoupdate` keeps this current
+    hooks:
+      - id: sri-lanka-pdpa
+        stages: [pre-push]</code></pre><button class="copy" type="button" data-copy="c-pc">Copy</button></div>
+        </div>
+        <div role="tabpanel" id="panel-ci" aria-labelledby="tab-ci" hidden>
+          <p>Checks every pull request, so nothing gets merged without a check, even if someone skipped the hook.</p>
+          <div class="code"><pre><code id="c-ci">on: [pull_request]
+jobs:
+  pdpa:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: Thulaa123/sri-lanka-pdpa-skill@main
+        with: { fail-on: error }</code></pre><button class="copy" type="button" data-copy="c-ci">Copy</button></div>
+        </div>
+      </div>
+
+      <div class="agents">
+        <h3>Works with</h3>
+        <ul>
+          <li>Claude Code</li><li>Codex</li><li>GitHub Copilot</li><li>Cursor</li>
+          <li>Gemini CLI</li><li>Windsurf</li><li>Any agent that reads AGENTS.md</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="checks">
+    <div class="wrap">
+      <h2>What the hook checks</h2>
+      <p class="intro" id="rules-intro">Errors block a push. Warnings and notes are shown but don’t block. In test files and docs, findings are downgraded.</p>
+      <div class="table-wrap">
+        <table>
+          <caption class="sr-only">Checks run by the pre-push hook</caption>
+          <thead><tr><th scope="col">Check</th><th scope="col">What it finds</th><th scope="col">PDPA</th><th scope="col">Severity</th></tr></thead>
+          <tbody id="rules-body">
+            <tr><td colspan="4">Loading the current rules…</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="rules-note">The table is read from the rules file in the repository, so it always matches the latest release. A justified exception can be marked on the line with <code>pdpa-ignore: RULE-ID reason</code>.</p>
+    </div>
+  </section>
+
+  <section id="updates">
+    <div class="wrap">
+      <h2>How updates reach you</h2>
+      <p class="intro">When the law, a gazette or the Data Protection Authority’s guidance changes, the change travels to every developer’s next push.</p>
+      <ol class="flow">
+        <li><h3>An official source changes</h3><p>A daily check watches the Data Protection Authority, Parliament and Gazette sites, and opens an issue when something changes.</p></li>
+        <li><h3>Maintainers publish a release</h3><p>The guidance and rules are updated with citations, and a new version is tagged with a checksum for every file.</p></li>
+        <li><h3>Your next push picks it up</h3><p>The hook downloads the release, verifies it, tells you what changed in the law, and checks your code against the new rules.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="caution">
+    <div class="wrap">
+      <div class="caution">
+        <h2>Not legal advice</h2>
+        <p>This is engineering guidance. Passing the check doesn’t make a product compliant. That depends on how an organisation runs, not only on its code. Some details, including the amendment Act, operative dates and the breach-notification deadline, are still being verified against official texts and are marked in the <a href="https://github.com/Thulaa123/sri-lanka-pdpa-skill/blob/main/skill/sri-lanka-pdpa/references/legal-status.md">legal status tracker</a>.</p>
+        <p>Know the official text? <a href="https://github.com/Thulaa123/sri-lanka-pdpa-skill/blob/main/CONTRIBUTING.md">Contribute a citation</a>. It’s the most useful thing you can add.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Code under MIT. Legal summaries under CC BY 4.0.</span>
+    <a href="https://github.com/Thulaa123/sri-lanka-pdpa-skill">Source on GitHub</a>
+  </div>
+</footer>
+
+<script>
+(() => {
+  /* ---------- terminal replay ---------- */
+  const term = document.getElementById("term");
+  const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  const script = [
+    { type: "cmd", text: "git push" },
+    { html: '<span class="t-dim">PDPA check · rules 2026.12.1 · 1 error</span>' },
+    { html: "" },
+    { html: '<span class="t-err">ERROR</span> PII-IN-URL  src/signup.ts:3  <span class="t-sec">[PDPA s.10]</span>' },
+    { html: "  Personal data in URL query string." },
+    { html: '<span class="t-dim">  &gt; await fetch(`/api/check?nic=${u.nic}`)</span>' },
+    { html: "  fix: send it in a POST body, or use an opaque ID." },
+    { html: "" },
+    { html: '<span class="t-block">Push blocked.</span> Fix it, or add a reason with pdpa-ignore.' },
+    { html: "" },
+    { type: "cmd", text: 'git commit -qam "Send NIC in request body" && git push' },
+    { html: '<span class="t-dim">PDPA check · rules 2026.12.1 ·</span> <span class="t-ok">no issues found</span>' },
+    { html: "   b1e2db2..d2bbeb6  main -&gt; main" },
+  ];
+  const prompt = '<span class="t-prompt">$</span> ';
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const renderAll = () => {
+    term.innerHTML = script.map(l => l.type === "cmd" ? prompt + esc(l.text) : l.html).join("\n")
+      + "\n" + prompt + '<span class="cursor"></span>';
+  };
+
+  if (reduce) { renderAll(); }
+  else {
+    let out = "", i = 0;
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
+    (async () => {
+      await sleep(500);
+      for (const line of script) {
+        if (line.type === "cmd") {
+          for (let c = 0; c <= line.text.length; c++) {
+            term.innerHTML = out + prompt + esc(line.text.slice(0, c)) + '<span class="cursor"></span>';
+            await sleep(32);
+          }
+          out += prompt + esc(line.text) + "\n";
+          await sleep(450);
+        } else {
+          out += line.html + "\n";
+          term.innerHTML = out + '<span class="cursor"></span>';
+          await sleep(line.html.includes("blocked") ? 1400 : 110);
+        }
+        i++;
+      }
+      term.innerHTML = out + prompt + '<span class="cursor"></span>';
+    })();
+  }
+
+  /* ---------- copy buttons ---------- */
+  document.querySelectorAll("[data-copy]").forEach(btn => {
+    btn.addEventListener("click", async () => {
+      const text = document.getElementById(btn.dataset.copy).textContent;
+      try { await navigator.clipboard.writeText(text); btn.textContent = "Copied"; }
+      catch { btn.textContent = "Select and copy"; }
+      setTimeout(() => (btn.textContent = "Copy"), 1800);
+    });
+  });
+
+  /* ---------- tabs ---------- */
+  const tabs = [...document.querySelectorAll('[role="tab"]')];
+  const select = t => {
+    tabs.forEach(x => {
+      const on = x === t;
+      x.setAttribute("aria-selected", on);
+      x.tabIndex = on ? 0 : -1;
+      document.getElementById(x.getAttribute("aria-controls")).hidden = !on;
+    });
+    t.focus();
+  };
+  tabs.forEach((t, i) => {
+    t.addEventListener("click", () => select(t));
+    t.addEventListener("keydown", e => {
+      const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+      if (d) { e.preventDefault(); select(tabs[(i + d + tabs.length) % tabs.length]); }
+    });
+  });
+
+  /* ---------- rules table from rules.json ---------- */
+  const body = document.getElementById("rules-body");
+  const sources = ["data/rules.json", "../skill/sri-lanka-pdpa/data/rules.json",
+    "https://raw.githubusercontent.com/Thulaa123/sri-lanka-pdpa-skill/main/skill/sri-lanka-pdpa/data/rules.json"];
+  const order = { error: 0, warning: 1, info: 2 };
+  const label = { error: "Blocks push", warning: "Warning", info: "Note" };
+  (async () => {
+    for (const url of sources) {
+      try {
+        const res = await fetch(url, { cache: "no-cache" });
+        if (!res.ok) continue;
+        const data = await res.json();
+        const rules = [...data.rules].sort((a, b) => order[a.severity] - order[b.severity]);
+        body.innerHTML = rules.map(r => `<tr>
+          <td class="rule-id">${esc(r.id)}</td>
+          <td><strong>${esc(r.title)}.</strong> ${esc(r.message)}</td>
+          <td class="sec">${esc(r.section)}</td>
+          <td class="sev sev-${r.severity}">${label[r.severity] || esc(r.severity)}</td></tr>`).join("");
+        document.getElementById("rules-intro").textContent =
+          `Rules version ${data.rules_version}. Errors block a push. Warnings and notes are shown but don’t block. In test files and docs, findings are downgraded.`;
+        return;
+      } catch (e) { /* try next source */ }
+    }
+    body.innerHTML = '<tr><td colspan="4">Couldn’t load the rules. <a href="https://github.com/Thulaa123/sri-lanka-pdpa-skill/blob/main/skill/sri-lanka-pdpa/data/rules.json">View them on GitHub</a>.</td></tr>';
+  })();
+})();
+</script>
+</body>
+</html>

@@ -1,5 +1,7 @@
 # Sri Lanka PDPA skill for coding agents
 
+**Website:** https://thulaa123.github.io/sri-lanka-pdpa-skill/
+
 An open-source skill that teaches **any coding agent** (Claude Code, Codex,
 GitHub Copilot, Cursor, Gemini CLI, Windsurf, …) how to write software that
 respects Sri Lanka's **Personal Data Protection Act, No. 9 of 2022**. It also
