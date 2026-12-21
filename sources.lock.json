@@ -1,6 +1,6 @@
 {
   "dpa-home": {
-    "hash": "e3db1431e11bce690cc4210f0aeca10a26c502dbe324f8c841be183bed0931db",
+    "hash": "e037d3f347496f61d29b2530be1b962e02ff8db26630a27e8b9571a241f0a2ef",
     "links": [
       " | https://cert.gov.lk/",
       " | https://commission.europa.eu/index_en",
@@ -13,27 +13,31 @@
       " | https://www.unops.org/sri-lanka",
       " | https://www.worldbank.org/en/home",
       "About Us | https://www.dpa.gov.lk/",
-      "Background of the Data Protection Law | https://www.dpa.gov.lk/Background.php",
+      "Background of the Data Protection Law | https://www.dpa.gov.lk/background.php",
       "Board of Director | https://www.dpa.gov.lk/directornewl.php",
       "Careers | https://www.dpa.gov.lk/careers.php",
+      "Circulars | https://www.dpa.gov.lk/circulars.php",
       "Contact Us | https://www.dpa.gov.lk/contact1.php",
       "Data Protection Statement | https://www.dpa.gov.lk/privacy-notice.php",
-      "Directives | https://www.dpa.gov.lk/Directives.php",
-      "Downloads | https://www.dpa.gov.lk/guidelines.php",
+      "Directives | https://www.dpa.gov.lk/directives.php",
+      "Downloads | https://www.dpa.gov.lk/",
+      "Drafts | https://www.dpa.gov.lk/drafts.php",
       "English | https://www.dpa.gov.lk/acts/22-2025_E_251104_201549 (1).pdf",
       "English | https://www.dpa.gov.lk/acts/Data Protection Act SL - English (2).pdf",
       "FAQs | https://www.dpa.gov.lk/faqs.php",
       "Founding Leadership Team | https://www.dpa.gov.lk/director.php",
+      "Gazettes | https://www.dpa.gov.lk/gazettes.php",
       "Home | https://www.dpa.gov.lk/index.php",
-      "Introduction to the DPA | https://www.dpa.gov.lk/DPA.php",
+      "Introduction to the DPA | https://www.dpa.gov.lk/dpa.php",
       "Management Team | https://www.dpa.gov.lk/management_team.php",
       "Mandate of the DPA | https://www.dpa.gov.lk/mandate.php",
       "Ministry of Digital Economy | https://mode.gov.lk/",
       "Opportunities | https://www.dpa.gov.lk/index.php",
       "Personal Data Protection Act Operational Dates Announced. Enforcement Begins on March 18, 2025 | https://www.dpa.gov.lk/est.php",
+      "Personal Data Protection Act | https://www.dpa.gov.lk/dataprotectionact.php",
       "Presidential Secretariat of Sri Lanka | https://www.presidentsoffice.gov.lk/",
       "Prime Minister's Office, Sri Lanka | https://pmoffice.gov.lk/",
-      "Procurement Notices | https://www.dpa.gov.lk/Procurement.php",
+      "Procurement Notices | https://www.dpa.gov.lk/procurement.php",
       "RTI | https://www.dpa.gov.lk/rti.php",
       "Sinhala | https://www.dpa.gov.lk/acts/22-2025_S_251104_201513 (1).pdf",
       "Sinhala | https://www.dpa.gov.lk/acts/Data Protection Act SL - Sinhala (1).pdf",
@@ -45,24 +49,24 @@
       "www.dpa.gov.lk | https://www.dpa.gov.lk"
     ],
     "first_seen": "2026-12-08 07:52 UTC",
-    "checked": "2026-12-20 06:23 UTC"
+    "checked": "2026-12-21 07:18 UTC"
   },
   "dpa-full": {
-    "hash": "131b61ef9636c16c0fca5f9adf4f281b2f4b3eb2d48e99ac8da7a33abea54ffe",
-    "excerpt": "Home | Data Protection Authority Start typing & press \"Enter\" or \"ESC\" to close Home About Us Introduction to the DPA Board of Director Founding Leadership Team Management Team Mandate of the DPA Values, Mission and Priorities Background of the Data Protection Law Downloads Directives Opportunities Procurement Notices Careers FAQs RTI Contact Us Data Protection Authority, Sri Lanka Protecting Your Data, Empowering an Innovative Digital Economy Data Protection Authority, Sri Lanka Protecting Your",
+    "hash": "b21f37f0936880e27dd34ea1e91eb5a429c7d5f12bd0a9bdf46c0f444c88a786",
+    "excerpt": "Home | Data Protection Authority Start typing & press \"Enter\" or \"ESC\" to close Home About Us Introduction to the DPA Board of Director Founding Leadership Team Management Team Mandate of the DPA Values, Mission and Priorities Background of the Data Protection Law Downloads Personal Data Protection Act Directives Circulars Drafts Gazettes Opportunities Procurement Notices Careers FAQs RTI Contact Us Data Protection Authority, Sri Lanka Protecting Your Data, Empowering an Innovative Digital Econo",
     "first_seen": "2026-12-08 07:52 UTC",
-    "checked": "2026-12-20 06:23 UTC"
+    "checked": "2026-12-21 07:18 UTC"
   },
   "parliament-acts": {
     "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "links": [],
     "first_seen": "2026-12-08 07:56 UTC",
-    "checked": "2026-12-20 06:23 UTC"
+    "checked": "2026-12-21 07:18 UTC"
   },
   "gazettes": {
     "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "links": [],
     "first_seen": "2026-12-08 07:56 UTC",
-    "checked": "2026-12-20 06:23 UTC"
+    "checked": "2026-12-21 07:18 UTC"
   }
 }
