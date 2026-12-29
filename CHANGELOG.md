@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Legal
+- Recorded Act No. 22 of 2025 and the phased start under Gazette 2498/16. Only ss.2–3 and Parts I and III are scheduled for 1 January 2027.
+- Updated rights, DPO, impact assessment and transfer guidance, including Directives No. 1 of 2026. See [legal status](skill/sri-lanka-pdpa/references/legal-status.md) for sources and unresolved dates and rules.
+
 ## [0.1.2] - 2026-12-08
 
 ### Fixed

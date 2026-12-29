@@ -4,8 +4,8 @@ description: Apply Sri Lanka's Personal Data Protection Act No. 9 of 2022 (PDPA)
 license: MIT (code) / CC-BY-4.0 (legal summaries)
 metadata:
   version: 0.1.2
-  rules_version: 2026.12.1
-  reviewed: 2026-12-08
+  rules_version: 2026.12.2
+  reviewed: 2026-12-29
   jurisdiction: LK
   homepage: https://github.com/Thulaa123/sri-lanka-pdpa-skill
 ---
@@ -13,8 +13,9 @@ metadata:
 # Sri Lanka PDPA skill for coding agents
 
 You are helping a developer build software that may process personal data
-covered by Sri Lanka's **Personal Data Protection Act, No. 9 of 2022** (as
-amended). Your job is to make privacy-respecting engineering choices by
+covered by Sri Lanka's **Personal Data Protection Act, No. 9 of 2022**, as
+amended by [Act No. 22 of 2025](https://www.parliament.lk/uploads/acts/gbills/english/6384.pdf).
+Your job is to make privacy-respecting engineering choices by
 default and to flag things a human (and, where needed, a lawyer or the
 organisation's Data Protection Officer) must decide.
 
@@ -33,16 +34,24 @@ organisation's Data Protection Officer) must decide.
 3. Items marked **VERIFY** in the references are unconfirmed. Do not present
    them as settled law; say they need checking against the official text.
 
+[Gazette 2498/16](https://dpa.gov.lk/Gazet/2498-16_E.pdf) schedules **only
+ss.2–3 and Parts I and III for 1 January 2027**. Parts V, VI, VIII, IX and X
+are already in operation. **VERIFY** later Orders for Parts II, IV and VII.
+Treat guidance for uncommenced provisions as readiness work. Check the
+[tracker](references/legal-status.md) before calling a duty or deadline binding.
+
 ## 1. When this applies
 
 Treat the PDPA as relevant if **any** of these is true (s.2):
 
 - processing happens wholly or partly in Sri Lanka, or
-- the controller/processor is domiciled, incorporated or established in Sri Lanka, or
+- the controller/processor is domiciled or ordinarily resident in Sri Lanka,
+  or incorporated or established under Sri Lankan law, or
 - goods/services are offered to people in Sri Lanka, or their behaviour in Sri
-  Lanka is monitored (profiling, analytics, tracking).
+  Lanka is specifically monitored (e.g. profiling).
 
-If unsure, assume it applies and say so.
+Exclude non-personal data and an individual's purely personal, domestic or
+household use. If unsure, flag scope for review and design for privacy.
 
 ## 2. What to do while writing code
 
@@ -53,19 +62,19 @@ examples are in `references/developer-checklist.md` and
 | Principle (PDPA) | What you do in code |
 |---|---|
 | Lawful basis (s.5, Sch. I) | Ask/record *why* each field is collected. If consent is the basis, store it (who, what purpose, notice version, timestamp) and make withdrawal as easy as giving it. |
-| Special categories (s.5, Sch. II) | Health, biometrics, genetic data, religion, race/ethnicity, political opinion, sex life/orientation, financial data, offences and **children's data** need a stronger condition. Flag them, isolate them, encrypt them, suggest a DPIA. |
-| Purpose limitation (s.6) | Don't reuse data for new purposes (e.g. marketing, ML training) without a new basis. Tag columns/events with a purpose. |
+| Special categories (ss.5, 56, Sch. II) | Check the [statutory list](references/act-overview.md), including biometrics for unique identification and children's data (under 16). Record the applicable condition. Under II(a), obtain a parent or legal guardian's consent for a child. Protect financial data even though it is not special by itself. |
+| Purpose limitation (s.6) | Tag columns and events with a purpose. Check compatibility, lawful basis and notice before reuse for marketing or ML training. |
 | Minimisation (s.7) | Don't add fields "just in case". Prefer age-band over DOB, last 4 digits over full NIC, derived flags over raw values. |
 | Accuracy (s.8) | Provide a way for users to view and correct their data. |
 | Storage limitation (s.9) | Every personal-data table needs a retention period and a deletion/anonymisation job. |
 | Integrity & confidentiality (s.10) | Encrypt in transit and at rest, least-privilege access, no personal data in logs, URLs, analytics events or error trackers; strong password hashing (argon2id/bcrypt/scrypt). |
 | Transparency (s.11) | Privacy notice at collection time, in plain language; Sinhala/Tamil/English where users need it. |
-| Accountability (s.12) | Keep a record of processing (data map), document decisions in code comments/ADRs. |
-| Data-subject rights (ss.13–18) | Build endpoints/flows for access, rectification, erasure, withdrawal of consent/objection, and human review of automated decisions. Responses are due within **21 working days** (s.17). |
-| Breach notification (s.23) | Log security events, keep an incident runbook, make it possible to tell *which* users were affected and *when*. |
-| DPIA (s.24) | Recommend one for profiling, large-scale special-category data, systematic monitoring, new tech like face recognition. |
-| Cross-border transfers (s.26) | Sri Lanka has no major public-cloud region, so most cloud hosting is a cross-border transfer. Surface region choices and third-party SDKs to the user. |
-| Direct marketing (s.27) | Marketing SMS/email/calls need prior consent and a working opt-out. |
+| Accountability (ss.12, 20) | Support the controller's Data Protection Management Programme, including records, complaints, breach detection and rights workflows. Check DPO designation criteria for controllers and processors. |
+| Data-subject rights (ss.13–19, Part II **VERIFY**) | Prepare access, correction, erasure, withdrawal, objection and automated-decision review. Design for a written decision without undue delay within **one month** of receipt, with a reasoned extension of up to two more months and notice before the first month expires. |
+| Breach notification (s.23) | Log security events and prepare an incident runbook identifying affected users and timing. **VERIFY** final notification rules. |
+| DPIA (ss.24–25) | Screen for systematic and extensive evaluation, systematic monitoring of public areas or telecom networks and other rule-defined activities. Assess and mitigate identified risks before processing. |
+| Cross-border transfers (s.26) | Map actual data flows for regions and SDKs. Check public-authority restrictions, the applicable instrument under Directives No. 1 of 2026 or a specific exception. See [transfer checks](references/act-overview.md#cross-border-data-flows) and **VERIFY** operative status. |
+| Direct marketing (s.27, Part IV **VERIFY**) | Build opt-in for covered promotions, identify the sender and purpose, and explain free opt-out at collection and with each message. |
 
 ## 3. Sri Lanka–specific identifiers
 

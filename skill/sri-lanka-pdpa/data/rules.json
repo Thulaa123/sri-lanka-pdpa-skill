@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "rules_version": "2026.12.1",
-  "act": "Personal Data Protection Act, No. 9 of 2022 (Sri Lanka)",
+  "rules_version": "2026.12.2",
+  "act": "Personal Data Protection Act, No. 9 of 2022 (Sri Lanka), as amended by Act No. 22 of 2025",
   "global_exclude": [
     "**/node_modules/**",
     "**/vendor/**",
@@ -142,8 +142,8 @@
         "**/*.avsc"
       ],
       "pattern": "\\b(?:religion|religious_?\\w*|ethnicity|ethnic_?\\w*|racial_?\\w*|race_?(?:origin|ethnicity|category)|caste|political_?(?:party|opinion|affiliation)\\w*|blood_?(?:group|type)|medical_?\\w*|diagnosis|health_?(?:record|condition|status|data)\\w*|disabilit(?:y|ies)|biometric\\w*|fingerprint\\w*|face_?(?:embedding|encoding|template|id)\\w*|genetic\\w*|dna_?\\w*|sexual_?orientation|sex_?life|criminal_?(?:record|history)\\w*|conviction\\w*)\\b",
-      "message": "This field holds special-category data. Processing needs an additional condition under Schedule II and usually a DPIA.",
-      "fix": "Confirm it's necessary, record the Schedule II condition, encrypt at field level, restrict access, and consider a DPIA (s.24)."
+      "message": "This field may contain special-category data under s.56. Check its use, including whether biometrics are used for unique identification.",
+      "fix": "If applicable, record the Schedule II condition and restrict access. Check the separate DPIA triggers in s.24(1)."
     },
     {
       "id": "CHILD-DATA-FIELD",
@@ -164,8 +164,8 @@
         "**/*.graphql"
       ],
       "pattern": "\\b(?:guardian_?\\w*|parent_?(?:consent|name|phone|email)\\w*|is_?(?:minor|child|under_?(?:16|18))|child(?:ren)?_?(?:name|age|dob|birth\\w*)|student_?(?:name|dob|age))\\b",
-      "message": "Data about children (under 16) is a special category and needs parental/guardian consent.",
-      "fix": "Add an age gate and a verifiable guardian-consent flow; avoid profiling and targeted ads for children."
+      "message": "Personal data about a child (under 16) is a special category under s.56. Check which Schedule II condition applies.",
+      "fix": "If relying on Schedule II(a), verify consent from a parent or legal guardian. Minimise age and guardian data."
     },
     {
       "id": "TRACKER-SDK",
@@ -173,18 +173,18 @@
       "title": "Analytics / tracking SDK",
       "section": "s.5, s.11, s.26",
       "pattern": "googletagmanager\\.com|\\bgtag\\(\\s*['\"]config|\\bfbq\\(\\s*['\"]init|connect\\.facebook\\.net|static\\.hotjar\\.com|\\bmixpanel\\.init\\(|\\bposthog\\.init\\(|\\banalytics\\.load\\(|clarity\\.ms/tag|\\bamplitude\\.(?:init|getInstance)\\(|cdn\\.segment\\.com|@vercel/analytics|firebase/analytics|getAnalytics\\(",
-      "message": "Tracking/profiling SDKs monitor behaviour and usually send data outside Sri Lanka.",
-      "fix": "Load only after consent where required, disclose in the privacy notice, and record the cross-border transfer basis (s.26)."
+      "message": "This SDK may monitor behaviour or transfer personal data outside Sri Lanka. Check its actual destinations.",
+      "fix": "Check lawful basis, consent where needed and notice. For transfers, assess s.26 separately from analytics consent."
     },
     {
       "id": "CLOUD-REGION-CROSS-BORDER",
       "severity": "info",
-      "title": "Cloud region outside Sri Lanka",
+      "title": "Possible cross-border data flow",
       "section": "s.26",
       "flags": "i",
       "pattern": "\\b(?:region|aws_region|aws_default_region|google_cloud_region|gcp_region|location|azure_location|cloudsql_region)\\b['\"]?\\s*[:=]\\s*['\"]?(?:us|eu|ap|asia|europe|me|af|sa|ca|il|australia|southeastasia|eastasia|eastus2?|westus\\d?|westeurope|northeurope|centralindia|southindia|uaenorth)[-\\w]*",
-      "message": "There is no major public-cloud region in Sri Lanka, so storing personal data here is a cross-border transfer.",
-      "fix": "Record the region in the data map and document the transfer basis (adequacy, safeguards or exception). Public-sector data has stricter rules."
+      "message": "Check whether personal data moves out of Sri Lanka for processing. Identify direct processing abroad and any recipients.",
+      "fix": "Check s.26(4)–(5) restrictions for public authorities. Document the applicable s.26(2) instrument or s.26(3) exception. VERIFY operative status of Directives No. 1 of 2026 in references/legal-status.md."
     },
     {
       "id": "CLIENT-STORAGE-PII",
@@ -212,8 +212,8 @@
       "section": "s.27",
       "flags": "i",
       "pattern": "\\b(?:send_?bulk_?sms|bulk_?sms\\w*|send_?marketing\\w*|marketing_?(?:sms|email|blast|campaign|message)\\w*|send_?promo\\w*|promotional_?(?:sms|email)\\w*)\\b",
-      "message": "Unsolicited marketing messages need prior consent, sender identification and an opt-out.",
-      "fix": "Check a per-purpose consent record before sending, and include a working opt-out."
+      "message": "Prepare for s.27 on solicited promotional messages. VERIFY Part IV commencement in references/legal-status.md.",
+      "fix": "Check prior consent, identify the message's nature and whom it represents, and explain free opt-out at collection and with each message."
     }
   ]
 }
