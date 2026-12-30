@@ -62,6 +62,32 @@ class ValidatorTests(unittest.TestCase):
         self.assertFalse(pdpa_check._lk_mobile("+94770000000"))
 
 
+class LegalGuidanceTests(unittest.TestCase):
+    def test_rule_advice_and_non_matches(self):
+        meta, rules = pdpa_check.load_rules({})
+        cases = [
+            ("SPECIAL-CATEGORY-FIELD", "biometric_template BLOB", "account_balance INT",
+             "unique identification", "s.24(1)"),
+            ("CHILD-DATA-FIELD", "guardian_name TEXT", "display_name TEXT",
+             "under 16", "If relying on Schedule II(a)"),
+            ("TRACKER-SDK", "posthog.init(key)", "metrics.count(key)",
+             "actual destinations", "s.26 separately"),
+            ("CLOUD-REGION-CROSS-BORDER", 'region = "ap-south-1"', 'region = "local"',
+             "s.26(2) instrument", "s.26(3) exception", "VERIFY", "Directives No. 1 of 2026"),
+            ("DIRECT-MARKETING", "sendMarketingEmail()", "sendReceipt()",
+             "VERIFY Part IV", "free opt-out", "at collection and with each message"),
+        ]
+        for rule, match, control, *phrases in cases:
+            with self.subTest(rule=rule):
+                path = "db/schema.sql" if rule.endswith("-FIELD") else "src/app.js"
+                files = {path: [(1, match, ""), (2, control, match)]}
+                findings = pdpa_check.scan(files, rules, meta, {})
+                self.assertEqual([(f.rule, f.line) for f in findings], [(rule, 1)])
+                advice = findings[0].message + " " + findings[0].fix
+                for phrase in phrases:
+                    self.assertIn(phrase, advice)
+
+
 class CheckerTests(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())
